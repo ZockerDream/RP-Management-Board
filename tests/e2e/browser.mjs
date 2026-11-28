@@ -1277,11 +1277,11 @@ const viewErr = (page) => page.$eval('#view', (v) => v.querySelector('.auth-erro
   at('alice gruppe zuweisen');
   await page.click('#view .tabs [data-tab=members]');
   await page.waitForTimeout(300);
-  await page.locator('#t-panel tr', { hasText: 'carol@e2e.test' }).locator('[data-groups]').click();
+  await page.locator('#t-panel tr', { hasText: 'carol' }).locator('[data-groups]').click();
   await page.locator('.modal.open label', { hasText: 'Streife' }).locator('input').check();
   await submit(page);
   await page.waitForTimeout(300);
-  check('Gruppe beim Mitglied', /Streife/.test(await page.locator('#t-panel tr', { hasText: 'carol@e2e.test' }).textContent()));
+  check('Gruppe beim Mitglied', /Streife/.test(await page.locator('#t-panel tr', { hasText: 'carol' }).textContent()));
   at('alice rechte');
   await page.click('#view .tabs [data-tab=rights]');
   await page.waitForTimeout(400);

@@ -6,6 +6,9 @@
 // Arten: new = Neu, changed = Geändert, fixed = Behoben, tech = Technik und Betrieb
 
 export const UNRELEASED = [
+  ['new', 'Jedes Benutzerkonto hat jetzt automatisch eine Personenakte. Gab es schon eine Person mit demselben Namen, wurde sie übernommen, sodass nichts doppelt eingetragen werden muss; neue Konten bekommen ihre Person gleich beim Anlegen. In der Liste der Personenakten tragen sie das Kennzeichen „Konto“, und wer sein Konto umbenennt, ändert auch den Namen der Person. Ausgenommen sind technische Konten: Den Schalter „Technisches Konto (ohne Personenakte)“ setzen Administratoren beim Benutzer im User-Management, für System-Root ist er schon gesetzt.'],
+  ['changed', 'E-Mail-Adressen von Benutzern sind nur noch im User-Management für Administratoren sichtbar. Die Mitgliederliste einer Organisation zeigt keine E-Mail-Adressen mehr.'],
+  ['changed', 'Personen mit Benutzerkonto lassen sich nicht löschen, nur deaktivieren. Wird das Konto gelöscht, bleibt die Person als normale Person bestehen.'],
 ];
 
 export const CHANGELOG = [

@@ -18,7 +18,7 @@ const LABELS = {
   break_minutes: 'Pause', budget_id: 'Konto', category_id: 'Kategorie', checkpoints: 'Checkpoints', code: 'Code',
   color: 'Farbe', copies: 'Anzahl Kopien', cost_amount: 'Kostenbetrag', cost_budget_id: 'Kostenkonto', cost_category_id: 'Kostenkategorie', cost_interval: 'Kostenintervall',
   cost_interval_count: 'Kostenabstand', currency: 'Währung', current: 'Aktuelles Passwort', daily_salary: 'Festgehalt', data_scope: 'Datenumfang', date: 'Datum',
-  description: 'Beschreibung', direction: 'Richtung', laps: 'Runden', due_at: 'Rückgabedatum', due_date: 'Deadline', duration_ms: 'Zeit', email: 'E-Mail', end: 'Ende',
+  description: 'Beschreibung', direction: 'Richtung', laps: 'Runden', due_at: 'Rückgabedatum', due_date: 'Deadline', duration_ms: 'Zeit', email: 'E-Mail', no_person: 'Technisches Konto', end: 'Ende',
   end_date: 'Enddatum', ended_at: 'Ende', events: 'Ereignisse', expires_at: 'Ablaufdatum', first_aid_kit_expires_on: 'Verbandskasten', frequency: 'Rhythmus', from: 'Von',
   function: 'Funktion', goal_id: 'Sparziel', granularity: 'Ansicht', group_ids: 'Gruppen', hourly_bonus_percent: 'Bonus', hours: 'Stunden', income_kind: 'Einnahmeart',
   installment_amount: 'Rate', installment_frequency: 'Ratenrhythmus', installment_interval: 'Ratenabstand', interval: 'Abstand', kind: 'Art', label: 'Bezeichnung',

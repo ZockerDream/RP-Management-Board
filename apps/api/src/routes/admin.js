@@ -54,7 +54,7 @@ export default async function routes(app) {
       w.push(`(u.id=$${p.length} OR u.id IN (SELECT gm.user_id FROM group_members gm WHERE gm.group_id IN (SELECT group_id FROM group_members WHERE user_id=$${p.length})))`);
     }
     return many(
-      `SELECT u.id, u.name, u.email, u.status, u.totp_enabled, u.last_login_at, u.created_at, u.expires_at, u.force_2fa, u.max_budgets,
+      `SELECT u.id, u.name, u.email, u.status, u.totp_enabled, u.last_login_at, u.created_at, u.expires_at, u.force_2fa, u.max_budgets, u.no_person,
          COALESCE((SELECT json_agg(r.name ORDER BY r.name) FROM user_roles ur JOIN roles r ON r.id=ur.role_id WHERE ur.user_id=u.id),'[]') roles,
          COALESCE((SELECT json_agg(g.name ORDER BY g.name) FROM group_members gm JOIN groups g ON g.id=gm.group_id WHERE gm.user_id=u.id),'[]') groups
        FROM users u WHERE ${w.join(' AND ')} ORDER BY u.name`,
@@ -65,6 +65,7 @@ export default async function routes(app) {
   const userBody = z.object({
     name: z.string().min(1).max(100), email: z.string().email().max(200), password: z.string().optional(), role_ids: z.array(id).default([]),
     group_ids: z.array(id).default([]), expires_at: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullish(), max_budgets: z.number().int().min(0).nullish(), invite: z.boolean().default(false),
+    no_person: z.boolean().default(false),
   });
 
   app.post('/admin/users', A('user:create'), async (req) => {
@@ -79,7 +80,7 @@ export default async function routes(app) {
     await checkPassword(b.password);
     const hash = await hashPassword(b.password);
     const u = await tx(async (c) => {
-      const r = (await c.query('INSERT INTO users(email,password_hash,name,expires_at,max_budgets) VALUES ($1,$2,$3,$4,$5) RETURNING id', [b.email, hash, b.name, b.expires_at || null, b.max_budgets ?? null])).rows[0];
+      const r = (await c.query('INSERT INTO users(email,password_hash,name,expires_at,max_budgets,no_person) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id', [b.email, hash, b.name, b.expires_at || null, b.max_budgets ?? null, b.no_person])).rows[0];
       const roles = b.role_ids.length ? b.role_ids : (await c.query('SELECT id FROM roles WHERE is_default')).rows.map((x) => x.id);
       for (const rid of roles) await c.query('INSERT INTO user_roles VALUES ($1,$2)', [r.id, rid]);
       for (const gid of b.group_ids) await c.query('INSERT INTO group_members(group_id,user_id) VALUES ($1,$2)', [gid, r.id]);
@@ -105,7 +106,7 @@ export default async function routes(app) {
     const b = patchSchema(userBody).extend({ status: z.enum(['active', 'locked', 'disabled']).optional(), force_2fa: z.boolean().optional() }).parse(req.body);
     if (((b.status && b.status !== 'active') || b.expires_at) && (await isAdmin(u.id))) await lastAdminGuard(u.id);
     await tx(async (c) => {
-      for (const k of ['name', 'email', 'status', 'expires_at', 'max_budgets', 'force_2fa']) {
+      for (const k of ['name', 'email', 'status', 'expires_at', 'max_budgets', 'force_2fa', 'no_person']) {
         if (k in b) await c.query(`UPDATE users SET ${k}=$2, updated_at=now() WHERE id=$1`, [u.id, b[k] ?? null]);
       }
       if (b.status === 'active') await c.query('UPDATE users SET failed_logins=0, locked_until=NULL WHERE id=$1', [u.id]);

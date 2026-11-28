@@ -76,11 +76,12 @@ export async function render(view, params, section) {
       ...(D.groups.length ? [{ name: 'group_ids', label: 'Gruppen', type: 'multi', options: D.groups.map((g) => ({ v: g.id, l: g.name })), value: u ? D.groups.filter((g) => u.groups.includes(g.name)).map((g) => g.id) : [] }] : []),
       { name: 'expires_at', label: 'Zugang gilt bis einschließlich (optional)', type: 'date', value: u?.expires_at?.slice(0, 10) },
       { name: 'max_budgets', label: 'Max. Konten (optional)', type: 'number', min: 0, value: u?.max_budgets ?? '' },
+      { name: 'no_person', label: 'Technisches Konto (ohne Personenakte)', type: 'checkbox', value: u?.no_person || false },
     ];
     return openForm({
       title: u ? 'Benutzer bearbeiten' : 'Benutzer anlegen', fields,
       onSubmit: async (v) => {
-        const body = { name: v.name.trim(), email: v.email.trim(), role_ids: v.role_ids, expires_at: v.expires_at || null, max_budgets: v.max_budgets === '' ? null : Number(v.max_budgets) };
+        const body = { name: v.name.trim(), email: v.email.trim(), role_ids: v.role_ids, expires_at: v.expires_at || null, max_budgets: v.max_budgets === '' ? null : Number(v.max_budgets), no_person: Boolean(v.no_person) };
         if (v.group_ids) body.group_ids = v.group_ids;
         if (u) {
           body.status = v.status;
@@ -151,7 +152,7 @@ export async function render(view, params, section) {
       const q = el._q || '';
       D.users = await api.get(`/admin/users${q ? `?q=${encodeURIComponent(q)}` : ''}`);
       el.innerHTML = `<div class="card"><div class="toolbar"><input id="u-q" placeholder="Name oder E-Mail suchen…" value="${esc(q)}" style="max-width:280px"></div>${D.users.length ? `<div class="scroll-x"><table class="table"><thead><tr><th>Name</th><th>Rollen</th><th>Gruppen</th><th>2FA</th><th>Letzter Login</th><th>Status</th><th></th></tr></thead><tbody>${D.users.map((u) => `<tr>
-        <td><b>${esc(u.name)}</b><br><small class="muted">${esc(u.email)}</small></td><td>${u.roles.map((r) => tag('', r)).join(' ')}</td><td>${esc(u.groups.join(', ') || '–')}</td><td>${u.totp_enabled ? '✔' : '–'}</td><td>${fdatetime(u.last_login_at)}</td>
+        <td><b>${esc(u.name)}</b><br><small class="muted">${esc(u.email)}</small></td><td>${u.roles.map((r) => tag('', r)).join(' ')}${u.no_person ? ` ${tag('', 'Technisch')}` : ''}</td><td>${esc(u.groups.join(', ') || '–')}</td><td>${u.totp_enabled ? '✔' : '–'}</td><td>${fdatetime(u.last_login_at)}</td>
         <td><span class="tag ${STATUS[u.status]?.[0] || ''}">${STATUS[u.status]?.[1] || esc(u.status)}</span></td>
         <td style="white-space:nowrap">${can('user:update') ? `${btn(`data-uedit="${u.id}"`, 'Bearbeiten')} ${btn(`data-u2fa="${u.id}"`, '2FA zurücksetzen')} ${btn(`data-usess="${u.id}"`, 'Sitzungen beenden')}` : ''}${can('user:delete') ? ` ${btn(`data-udel="${u.id}"`, 'Löschen')}` : ''}</td></tr>`).join('')}</tbody></table></div>` : empty('Keine Benutzer gefunden.')}</div>`;
       const i = $('#u-q', el);
