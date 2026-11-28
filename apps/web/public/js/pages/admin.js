@@ -1,5 +1,5 @@
 import { api } from '../api.js';
-import { $, esc, eur, fdate, fdatetime, empty, openForm, confirmBox, toast, showSecret, debounce, tag } from '../ui.js';
+import { $, esc, eur, fdate, fdatetime, empty, openForm, confirmBox, toast, showSecret, debounce, tag, hiddenMail } from '../ui.js';
 import { areaChart } from '../charts.js';
 import { can, applyAppName, reloadMe } from '../app.js';
 import { ticketHtml, bindTickets } from './ticket-view.js';
@@ -152,7 +152,7 @@ export async function render(view, params, section) {
       const q = el._q || '';
       D.users = await api.get(`/admin/users${q ? `?q=${encodeURIComponent(q)}` : ''}`);
       el.innerHTML = `<div class="card"><div class="toolbar"><input id="u-q" placeholder="Name oder E-Mail suchen…" value="${esc(q)}" style="max-width:280px"></div>${D.users.length ? `<div class="scroll-x"><table class="table"><thead><tr><th>Name</th><th>Rollen</th><th>Gruppen</th><th>2FA</th><th>Letzter Login</th><th>Status</th><th></th></tr></thead><tbody>${D.users.map((u) => `<tr>
-        <td><b>${esc(u.name)}</b><br><small class="muted">${esc(u.email)}</small></td><td>${u.roles.map((r) => tag('', r)).join(' ')}${u.no_person ? ` ${tag('', 'Technisch')}` : ''}</td><td>${esc(u.groups.join(', ') || '–')}</td><td>${u.totp_enabled ? '✔' : '–'}</td><td>${fdatetime(u.last_login_at)}</td>
+        <td><b>${esc(u.name)}</b><br><small class="muted">${hiddenMail(u.email)}</small></td><td>${u.roles.map((r) => tag('', r)).join(' ')}${u.no_person ? ` ${tag('', 'Technisch')}` : ''}</td><td>${esc(u.groups.join(', ') || '–')}</td><td>${u.totp_enabled ? '✔' : '–'}</td><td>${fdatetime(u.last_login_at)}</td>
         <td><span class="tag ${STATUS[u.status]?.[0] || ''}">${STATUS[u.status]?.[1] || esc(u.status)}</span></td>
         <td style="white-space:nowrap">${can('user:update') ? `${btn(`data-uedit="${u.id}"`, 'Bearbeiten')} ${btn(`data-u2fa="${u.id}"`, '2FA zurücksetzen')} ${btn(`data-usess="${u.id}"`, 'Sitzungen beenden')}` : ''}${can('user:delete') ? ` ${btn(`data-udel="${u.id}"`, 'Löschen')}` : ''}</td></tr>`).join('')}</tbody></table></div>` : empty('Keine Benutzer gefunden.')}</div>`;
       const i = $('#u-q', el);

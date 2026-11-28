@@ -211,7 +211,7 @@ const sections = [
   },
   {
     title: 'Administration',
-    text: 'Administratoren finden unter „User-Management“ Benutzer, Rollen, Gruppen und Organisationen, unter „Server-Management“ Übersicht, Sicherheit und Einstellungen (dort auch die Schalter für Teile der Akten), System und Backups, Integrationen, die Tags für Notizen und das Audit-Log, unter „Tickets“ gemeldete Fehler. Dort lässt sich auch der App-Name ändern, der dann überall angezeigt wird.',
+    text: 'Administratoren finden unter „User-Management“ Benutzer, Rollen, Gruppen und Organisationen (E-Mail-Adressen stehen dort zensiert, etwa t•••@g•••.com; das Auge daneben blendet sie ein und wieder aus, ebenso bei Tickets), unter „Server-Management“ Übersicht, Sicherheit und Einstellungen (dort auch die Schalter für Teile der Akten), System und Backups, Integrationen, die Tags für Notizen und das Audit-Log, unter „Tickets“ gemeldete Fehler. Dort lässt sich auch der App-Name ändern, der dann überall angezeigt wird.',
   },
   {
     title: 'Fehler melden',

@@ -1110,7 +1110,14 @@ const viewErr = (page) => page.$eval('#view', (v) => v.querySelector('.auth-erro
   check('Fallakten wieder da', await page.locator('#c-tabs [data-tab=files]').count() === 1);
   at('admin ablaufdatum');
   await go(page, '#/admin-users');
-  await page.locator('#view tr', { hasText: 'carol@e2e.test' }).locator('[data-uedit]').click();
+  // E-Mail-Adressen zensiert, per Auge einblendbar
+  const carolRow = page.locator('#view tbody tr', { hasText: 'carol' });
+  check('Admin-Liste zeigt keine vollen Adressen', !/@e2e\.test/.test(await page.textContent('#view')));
+  await carolRow.locator('[data-mail-toggle]').click();
+  check('Auge zeigt die Adresse', /carol@e2e\.test/.test(await carolRow.textContent()));
+  await carolRow.locator('[data-mail-toggle]').click();
+  check('Auge verbirgt sie wieder', !/carol@e2e\.test/.test(await carolRow.textContent()));
+  await page.locator('#view tbody tr', { hasText: 'carol' }).locator('[data-uedit]').click();
   check('Ablaufdatum sagt, bis wann es gilt', /bis einschließlich/.test(await page.textContent('.modal.open')));
   await page.click('.modal.open [data-x]');
   at('admin legacy');

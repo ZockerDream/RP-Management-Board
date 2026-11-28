@@ -61,6 +61,10 @@ label.field > :is(input, select) { margin-top: 6px; color: var(--text); font-siz
 .password-control { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
 .password-control input { min-width: 0; color: var(--text); font-size: 14px; }
 .password-control .btn { flex: none; }
+.mail-hidden { display: inline-flex; align-items: center; gap: 4px; }
+.mail-toggle { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; padding: 2px; border: 0; border-radius: 6px; background: transparent; color: inherit; cursor: pointer; }
+.mail-toggle:hover, .mail-toggle:focus-visible { background: var(--surface-2); }
+.mail-toggle svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .password-toggle { width: 40px; height: 38px; justify-content: center; padding: 6px; }
 .password-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .pin-eye { width: 40px; height: 38px; justify-content: center; padding: 6px; }

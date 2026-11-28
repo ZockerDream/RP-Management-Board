@@ -6,6 +6,7 @@
 // Arten: new = Neu, changed = Geändert, fixed = Behoben, tech = Technik und Betrieb
 
 export const UNRELEASED = [
+  ['changed', 'Im User-Management und bei den Tickets stehen E-Mail-Adressen jetzt zensiert (etwa t•••@g•••.com). Ein Klick auf das Auge daneben zeigt die Adresse, ein zweiter verbirgt sie wieder; so lässt sich die Seite auch zeigen oder teilen, ohne Adressen preiszugeben.'],
 ];
 
 export const CHANGELOG = [

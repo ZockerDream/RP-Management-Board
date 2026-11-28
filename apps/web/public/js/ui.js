@@ -47,6 +47,31 @@ const eyeIcon = (visible) => visible
 export const passwordToggleButton = (label) =>
   `<button type="button" class="btn ghost sm password-toggle" data-password-toggle data-password-label="${esc(label)}" aria-label="${esc(label)} einblenden" title="${esc(label)} einblenden">${eyeIcon(false)}</button>`;
 
+// E-Mail-Adressen im Admin Center: zensiert (t•••@g•••.com), per Auge einblendbar (Wunsch vom 2026-11-28)
+export const maskEmail = (email) => {
+  const [local = '', domain = ''] = String(email || '').split('@');
+  const dot = domain.lastIndexOf('.');
+  const host = dot > 0 ? domain.slice(0, dot) : domain;
+  const tld = dot > 0 ? domain.slice(dot) : '';
+  return `${local.slice(0, 1)}•••@${host.slice(0, 1)}•••${tld}`;
+};
+export const hiddenMail = (email) => (email
+  ? `<span class="mail-hidden"><span data-mail-text>${esc(maskEmail(email))}</span><button type="button" class="mail-toggle" data-mail-toggle="${esc(email)}" aria-label="E-Mail einblenden" title="E-Mail einblenden">${eyeIcon(false)}</button></span>`
+  : '');
+if (typeof document !== 'undefined') {
+  document.addEventListener('click', (e) => {
+    const button = e.target.closest?.('[data-mail-toggle]');
+    if (!button) return;
+    const text = button.parentElement.querySelector('[data-mail-text]');
+    const visible = button.getAttribute('aria-pressed') !== 'true';
+    text.textContent = visible ? button.dataset.mailToggle : maskEmail(button.dataset.mailToggle);
+    button.setAttribute('aria-pressed', String(visible));
+    button.innerHTML = eyeIcon(visible);
+    button.setAttribute('aria-label', `E-Mail ${visible ? 'ausblenden' : 'einblenden'}`);
+    button.title = `E-Mail ${visible ? 'ausblenden' : 'einblenden'}`;
+  });
+}
+
 /* ---------- Modal-Formulare ---------- */
 function fieldHtml(f) {
   const id = `f-${f.name}`;
