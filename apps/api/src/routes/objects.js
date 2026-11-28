@@ -203,6 +203,8 @@ export default async function routes(app) {
   app.delete('/people/:id', authz('person:delete'), async (req) => {
     const person = await one('SELECT * FROM people WHERE id=$1', [id.parse(req.params.id)]);
     if (!person) throw notFound();
+    // Jeder Benutzer hat seine Person (Migration 043); sie verschwindet erst mit dem Konto
+    if (person.user_id) throw bad('Die Person gehört zu einem Benutzerkonto – deaktiviere sie stattdessen oder lösche das Konto im User-Management');
     if (await one('SELECT 1 FROM key_assignments WHERE person_id=$1 AND returned_at IS NULL', [person.id])) throw bad('Person hat noch Schlüssel – zuerst zurücknehmen');
     const linked = await personRecords(person.id);
     if (linked.length) throw bad(`Person hat noch ${linked.join(', ')} – deaktiviere sie stattdessen`);

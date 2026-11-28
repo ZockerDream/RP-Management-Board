@@ -149,14 +149,15 @@ export default async function routes(app) {
         [see],
       ) : [],
       see.length ? many(
-        `SELECT tm.team_id, u.id, u.name, u.email, u.gravatar_enabled, tm.is_owner, tm.rank_id, r.name rank_name, r.position rank_position,
+        `SELECT tm.team_id, u.id, u.name, u.gravatar_enabled, tm.is_owner, tm.rank_id, r.name rank_name, r.position rank_position,
            COALESCE((SELECT array_agg(gm.group_id) FROM team_group_members gm WHERE gm.team_id=tm.team_id AND gm.user_id=tm.user_id), '{}') group_ids
          FROM team_members tm JOIN users u ON u.id=tm.user_id LEFT JOIN team_ranks r ON r.id=tm.rank_id
          WHERE tm.team_id = ANY($1::uuid[]) ORDER BY tm.is_owner DESC, r.position DESC NULLS LAST, u.name`,
         [see],
       ) : [],
       manage.length ? many(
-        `SELECT i.team_id, i.id, i.email, i.rank_id, r.name rank_name, i.expires_at FROM invitations i LEFT JOIN team_ranks r ON r.id=i.rank_id
+        `SELECT i.team_id, i.id, i.rank_id, r.name rank_name, i.expires_at, iu.name invited_by_name
+         FROM invitations i LEFT JOIN team_ranks r ON r.id=i.rank_id LEFT JOIN users iu ON iu.id=i.invited_by
          WHERE i.team_id = ANY($1::uuid[]) AND i.accepted_at IS NULL AND i.expires_at>now()`,
         [manage],
       ) : [],

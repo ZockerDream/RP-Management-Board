@@ -116,6 +116,23 @@ check('Kurzliste: gleiche Rechte wie die volle Liste', JSON.stringify(briefTeam.
 check('Volle Liste: Mitglieder, Ränge und Gruppen', Array.isArray(teams.find((t) => t.id === team.id).members) && teams.find((t) => t.id === team.id).members.length === 3
   && Array.isArray(teams.find((t) => t.id === team.id).ranks) && Array.isArray(teams.find((t) => t.id === team.id).invitations), JSON.stringify(teams.find((t) => t.id === team.id)).slice(0, 300));
 invalid('Kurzliste falscher Wert', await bob.get('/teams?brief=ja'));
+// E-Mail-Adressen von Konten nur im Admin Center (2026-11-28)
+check('Mitgliederliste ohne E-Mail', teams.find((t) => t.id === team.id).members.every((m) => !('email' in m)), JSON.stringify(teams.find((t) => t.id === team.id).members).slice(0, 300));
+// Jedes Konto hat eine Person (Migration 043), ohne die E-Mail des Kontos
+const accountPeople = ok('Personenakten mit Konten', await bob.get('/person-files')).filter((p) => p.has_account);
+const bobPerson = accountPeople.find((p) => p.name === 'bob');
+check('Konto hat Person', bobPerson && accountPeople.length >= 3, JSON.stringify(accountPeople).slice(0, 300));
+check('Person ohne Konto-E-Mail', !accountPeople.some((p) => p.email && p.email.includes('@e2e.test')), JSON.stringify(accountPeople.map((p) => p.email)));
+invalid('Person mit Konto lässt sich nicht löschen', await alice.del(`/people/${bobPerson?.id}`));
+// Technische Konten (z. B. System-Root) bekommen keine Person
+const tech = ok('Technisches Konto anlegen', await admin.post('/admin/users', { name: 'E2E Technik', email: 'technik@e2e.test', password: 'Technik-Sehr-Sicher-9931!', role_ids: [userRole.id], no_person: true }));
+const techPeople = async () => (await bob.get('/person-files?q=E2E%20Technik')).data.filter((p) => p.name === 'E2E Technik');
+check('Technisches Konto ohne Person', (await techPeople()).length === 0);
+ok('Technik-Schalter aus', await admin.patch(`/admin/users/${tech.id}`, { no_person: false }));
+check('Ohne Schalter mit Person', (await techPeople()).some((p) => p.has_account));
+ok('Technik-Schalter an', await admin.patch(`/admin/users/${tech.id}`, { no_person: true }));
+check('Schalter gibt Person frei', (await techPeople()).every((p) => !p.has_account) && (await techPeople()).length === 1);
+check('Admin-Liste zeigt Schalter', (await admin.get('/admin/users?q=E2E%20Technik')).data.some((u) => u.no_person === true));
 
 // ---------- Konten / Buchungen
 const solo = ok('konto nur Name+Typ (neues Formular)', await alice.post('/budgets', { name: 'Giro', type: 'solo' }));
@@ -1582,7 +1599,7 @@ invalid('Bereich einer anderen Funktion', await setPerm(alice, { subject: 'rank'
 // Mitglieder, Einladungen, Inhaber
 const invite = ok('Einladung mit Rang', await bob.post(`/teams/${org.id}/members`, { email: 'neuling@e2e.test', rank_id: cadet.id }));
 check('Einladung offen', invite.invited === true);
-check('Einladung mit Rang gelistet', (await orgOf(bob)).invitations.some((i) => i.email === 'neuling@e2e.test' && i.rank_name === 'Anwärter'));
+check('Einladung mit Rang gelistet, ohne E-Mail', (await orgOf(bob)).invitations.some((i) => i.rank_name === 'Anwärter' && !('email' in i) && i.invited_by_name));
 denied('Bob lädt nicht in die Leitung ein', await bob.post(`/teams/${org.id}/members`, { email: 'chef@e2e.test', rank_id: orgRank.Leitung }), [403]);
 ok('Bob entfernt Dave', await bob.del(`/teams/${org.id}/members/${uD.id}`));
 denied('Ehemalige sehen nichts', await dave.get(`/teams/${org.id}/permissions`), [404]);

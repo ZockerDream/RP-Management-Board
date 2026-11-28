@@ -1,6 +1,6 @@
 // Organisationen (API: /teams): Mitglieder mit Rang und Gruppen, Rechte pro Funktion für Ränge, Gruppen und einzelne Mitglieder
 import { api } from '../api.js';
-import { $, esc, empty, openForm, confirmBox, toast, showSecret, tag } from '../ui.js';
+import { $, esc, empty, openForm, confirmBox, toast, showSecret, tag, fdate } from '../ui.js';
 import { can, state, moduleOn } from '../app.js';
 
 const TABS = [['overview', 'Übersicht'], ['members', 'Mitglieder'], ['ranks', 'Ränge'], ['groups', 'Gruppen'], ['rights', 'Rechte'], ['discord', 'Discord']];
@@ -103,14 +103,14 @@ export async function render(view, params) {
       return `<select data-rank="${m.id}" aria-label="Rang von ${esc(m.name)}">${options.map((r) => `<option value="${r.id || ''}" ${r.id === m.rank_id ? 'selected' : ''} ${r.disabled ? 'disabled' : ''}>${esc(r.name)}</option>`).join('')}</select>`;
     };
     return `<div class="card"><div class="card-head"><h2>Mitglieder</h2>${tag('', `${t.members.length} aktiv · ${t.invitations.length} eingeladen`)}</div>
-      <div class="scroll-x"><table class="table"><thead><tr><th>Name</th><th>E-Mail</th><th style="width:160px">Rang</th><th>Gruppen</th><th></th></tr></thead><tbody>
-      ${t.members.map((m) => `<tr><td><b>${esc(m.name)}</b> ${m.is_owner ? tag('ok', 'Inhaber') : ''}</td><td>${esc(m.email)}</td>
+      <div class="scroll-x"><table class="table"><thead><tr><th>Name</th><th style="width:160px">Rang</th><th>Gruppen</th><th></th></tr></thead><tbody>
+      ${t.members.map((m) => `<tr><td><b>${esc(m.name)}</b> ${m.is_owner ? tag('ok', 'Inhaber') : ''}</td>
         <td>${m.manageable ? rankSelect(m) : esc(m.rank_name || '–')}</td>
         <td>${m.group_ids.map((id) => tag('', groupName(t, id) || '?')).join(' ') || '<span class="muted">–</span>'}
           ${m.manageable && t.groups.length ? ` <button class="link" data-groups="${m.id}">Gruppen</button>` : ''}</td>
         <td style="white-space:nowrap">${t.is_owner && m.id !== state.me.id ? `<button class="link" data-owner="${m.id}">${m.is_owner ? 'Inhaber entfernen' : 'Zum Inhaber machen'}</button> ` : ''}
           ${m.id === state.me.id ? `<button class="link" data-rm="${m.id}">Verlassen</button>` : m.manageable ? `<button class="link" data-rm="${m.id}">Entfernen</button>` : ''}</td></tr>`).join('')}
-      ${t.invitations.map((i) => `<tr><td class="muted">—</td><td>${esc(i.email)}</td><td>${esc(i.rank_name || '–')}</td><td><span class="tag warn">Einladung offen</span></td><td><button class="link" data-rminv="${i.id}">Entfernen</button></td></tr>`).join('')}
+      ${t.invitations.map((i) => `<tr><td class="muted">Einladung${i.invited_by_name ? ` von ${esc(i.invited_by_name)}` : ''}<br><small>gültig bis ${fdate(i.expires_at)}</small></td><td>${esc(i.rank_name || '–')}</td><td><span class="tag warn">Einladung offen</span></td><td><button class="link" data-rminv="${i.id}">Entfernen</button></td></tr>`).join('')}
       </tbody></table></div>
       ${manageMembers(t) && ranks.length ? `<form class="row" id="t-inv" style="margin-top:16px"><input name="email" type="email" placeholder="E-Mail zum Einladen" required aria-label="E-Mail zum Einladen">
         <select name="rank" style="width:160px" aria-label="Rang">${[...ranks].reverse().map((r) => `<option value="${r.id}">${esc(r.name)}</option>`).join('')}</select><button class="btn">Einladen</button></form>` : ''}

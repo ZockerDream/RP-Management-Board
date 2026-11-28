@@ -18,7 +18,7 @@ const fileFields = z.object({
   team_id: uuid.nullish(), warnings: z.array(z.string().trim().min(1).max(40)).max(20).default([]), notes: z.string().max(20000).default(''),
   blood_type: str(10), allergies: str(1000), conditions: str(2000), medications: str(1000), emergency_contact: str(200),
 });
-const PERSON_COLUMNS = 'id, name, kind, function, phone, email, active, note, birth_date, gender, address, nationality, height_cm, features, aliases, (photo_key IS NOT NULL) has_photo';
+const PERSON_COLUMNS = 'id, name, kind, function, phone, email, active, note, birth_date, gender, address, nationality, height_cm, features, aliases, (photo_key IS NOT NULL) has_photo, (user_id IS NOT NULL) has_account';
 
 // Bedingung „Akte gehört zu diesem Bereich und ist für mich sichtbar“; $1 = Benutzer, $2 = Organisation oder eigene ID
 const inArea = (owner, alias = 'c') => `${alias}.${owner.team_id ? 'team_id' : 'owner_user_id'}=$2 AND case_file_level(${alias}.id, $1) >= 2`;
@@ -40,7 +40,7 @@ export default async function routes(app) {
     // ausgegebener Schlüssel (alle sichtbaren, wie früher auf der Personen-Seite)
     return many(
       `SELECT * FROM (
-         SELECT pe.id, pe.name, pe.aliases, pe.birth_date, pe.kind, pe.active, pe.function, pe.phone, pe.email, (pe.photo_key IS NOT NULL) has_photo,
+         SELECT pe.id, pe.name, pe.aliases, pe.birth_date, pe.kind, pe.active, pe.function, pe.phone, pe.email, (pe.photo_key IS NOT NULL) has_photo, (pe.user_id IS NOT NULL) has_account,
            ${can(req, 'key:read') ? `(SELECT count(*)::int FROM key_assignments a JOIN keys k ON k.id=a.key_id
              WHERE a.person_id=pe.id AND ${visibleSql('k', 'key')} AND a.returned_at IS NULL AND a.lost_at IS NULL)` : 'NULL::int'} keys,
            COALESCE(pf.warnings, '{}') warnings,
