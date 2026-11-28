@@ -156,7 +156,8 @@ export default async function routes(app) {
         [see],
       ) : [],
       manage.length ? many(
-        `SELECT i.team_id, i.id, i.email, i.rank_id, r.name rank_name, i.expires_at FROM invitations i LEFT JOIN team_ranks r ON r.id=i.rank_id
+        `SELECT i.team_id, i.id, i.rank_id, r.name rank_name, i.expires_at, iu.name invited_by_name
+         FROM invitations i LEFT JOIN team_ranks r ON r.id=i.rank_id LEFT JOIN users iu ON iu.id=i.invited_by
          WHERE i.team_id = ANY($1::uuid[]) AND i.accepted_at IS NULL AND i.expires_at>now()`,
         [manage],
       ) : [],

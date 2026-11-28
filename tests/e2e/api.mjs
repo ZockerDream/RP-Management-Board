@@ -1599,7 +1599,7 @@ invalid('Bereich einer anderen Funktion', await setPerm(alice, { subject: 'rank'
 // Mitglieder, Einladungen, Inhaber
 const invite = ok('Einladung mit Rang', await bob.post(`/teams/${org.id}/members`, { email: 'neuling@e2e.test', rank_id: cadet.id }));
 check('Einladung offen', invite.invited === true);
-check('Einladung mit Rang gelistet', (await orgOf(bob)).invitations.some((i) => i.email === 'neuling@e2e.test' && i.rank_name === 'Anwärter'));
+check('Einladung mit Rang gelistet, ohne E-Mail', (await orgOf(bob)).invitations.some((i) => i.rank_name === 'Anwärter' && !('email' in i) && i.invited_by_name));
 denied('Bob lädt nicht in die Leitung ein', await bob.post(`/teams/${org.id}/members`, { email: 'chef@e2e.test', rank_id: orgRank.Leitung }), [403]);
 ok('Bob entfernt Dave', await bob.del(`/teams/${org.id}/members/${uD.id}`));
 denied('Ehemalige sehen nichts', await dave.get(`/teams/${org.id}/permissions`), [404]);

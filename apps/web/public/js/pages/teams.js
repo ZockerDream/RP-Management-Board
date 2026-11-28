@@ -1,6 +1,6 @@
 // Organisationen (API: /teams): Mitglieder mit Rang und Gruppen, Rechte pro Funktion für Ränge, Gruppen und einzelne Mitglieder
 import { api } from '../api.js';
-import { $, esc, empty, openForm, confirmBox, toast, showSecret, tag } from '../ui.js';
+import { $, esc, empty, openForm, confirmBox, toast, showSecret, tag, fdate } from '../ui.js';
 import { can, state, moduleOn } from '../app.js';
 
 const TABS = [['overview', 'Übersicht'], ['members', 'Mitglieder'], ['ranks', 'Ränge'], ['groups', 'Gruppen'], ['rights', 'Rechte'], ['discord', 'Discord']];
@@ -110,7 +110,7 @@ export async function render(view, params) {
           ${m.manageable && t.groups.length ? ` <button class="link" data-groups="${m.id}">Gruppen</button>` : ''}</td>
         <td style="white-space:nowrap">${t.is_owner && m.id !== state.me.id ? `<button class="link" data-owner="${m.id}">${m.is_owner ? 'Inhaber entfernen' : 'Zum Inhaber machen'}</button> ` : ''}
           ${m.id === state.me.id ? `<button class="link" data-rm="${m.id}">Verlassen</button>` : m.manageable ? `<button class="link" data-rm="${m.id}">Entfernen</button>` : ''}</td></tr>`).join('')}
-      ${t.invitations.map((i) => `<tr><td>${esc(i.email)}</td><td>${esc(i.rank_name || '–')}</td><td><span class="tag warn">Einladung offen</span></td><td><button class="link" data-rminv="${i.id}">Entfernen</button></td></tr>`).join('')}
+      ${t.invitations.map((i) => `<tr><td class="muted">Einladung${i.invited_by_name ? ` von ${esc(i.invited_by_name)}` : ''}<br><small>gültig bis ${fdate(i.expires_at)}</small></td><td>${esc(i.rank_name || '–')}</td><td><span class="tag warn">Einladung offen</span></td><td><button class="link" data-rminv="${i.id}">Entfernen</button></td></tr>`).join('')}
       </tbody></table></div>
       ${manageMembers(t) && ranks.length ? `<form class="row" id="t-inv" style="margin-top:16px"><input name="email" type="email" placeholder="E-Mail zum Einladen" required aria-label="E-Mail zum Einladen">
         <select name="rank" style="width:160px" aria-label="Rang">${[...ranks].reverse().map((r) => `<option value="${r.id}">${esc(r.name)}</option>`).join('')}</select><button class="btn">Einladen</button></form>` : ''}
