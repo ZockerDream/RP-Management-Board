@@ -6,10 +6,16 @@
 // Arten: new = Neu, changed = Geändert, fixed = Behoben, tech = Technik und Betrieb
 
 export const UNRELEASED = [
-  ['changed', 'Im User-Management und bei den Tickets stehen E-Mail-Adressen jetzt zensiert (etwa t•••@g•••.com). Ein Klick auf das Auge daneben zeigt die Adresse, ein zweiter verbirgt sie wieder; so lässt sich die Seite auch zeigen oder teilen, ohne Adressen preiszugeben.'],
 ];
 
 export const CHANGELOG = [
+  {
+    version: '1.4.4', date: '2026-11-28', migrations: '', title: 'E-Mail-Adressen im Admin Center zensiert',
+    changes: [
+      ['changed', 'Im User-Management und bei den Tickets stehen E-Mail-Adressen jetzt zensiert (etwa t•••@g•••.com). Ein Klick auf das Auge daneben zeigt die Adresse, ein zweiter verbirgt sie wieder; so lässt sich die Seite auch zeigen oder teilen, ohne Adressen preiszugeben.'],
+      ['tech', 'Keine Migration. `hiddenMail()`/`maskEmail()` in `ui.js` zensieren Adressen im Admin Center; das Einblenden geschieht nur im Browser, die API liefert Admins die Adresse wie bisher.'],
+    ],
+  },
   {
     version: '1.4.3', date: '2026-11-28', migrations: '043', title: 'Personenakte für jedes Konto, E-Mails nur im Admin Center',
     changes: [
