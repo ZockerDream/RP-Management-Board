@@ -1,5 +1,5 @@
 import { api } from '../api.js';
-import { esc, fdatetime, confirmBox, toast } from '../ui.js';
+import { esc, fdatetime, confirmBox, toast, hiddenMail } from '../ui.js';
 import { state } from '../app.js';
 import { markdownBlock } from '../markdown.js';
 
@@ -12,7 +12,7 @@ const commentHtml = (ticket, comment, admin) => `<div class="ticket-comment">
 export const ticketHtml = (ticket, admin = false) => `<div class="list-item ticket">
   <div class="grow">
     <b>#${esc(ticket.id)} · ${esc(ticket.title)}</b>
-    <small>${admin ? `${esc(ticket.user_name)} · ${esc(ticket.user_email)} · ` : ''}${fdatetime(ticket.created_at)}</small>
+    <small>${admin ? `${esc(ticket.user_name)} · ${hiddenMail(ticket.user_email)} · ` : ''}${fdatetime(ticket.created_at)}</small>
     ${markdownBlock(ticket.description, 'text-block')}
     ${ticket.steps ? `<small class="muted">Schritte:</small>${markdownBlock(ticket.steps, 'small text-block')}` : ''}
     ${ticket.github_url ? `<small><a href="${esc(ticket.github_url)}" target="_blank" rel="noopener noreferrer">GitHub-Issue #${esc(ticket.github_issue_number)}</a></small>` : ''}
